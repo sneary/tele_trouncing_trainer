@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tele-trouncing — Box strat</title>
+    <style>
+        :root {
+            --bg: #080a0f;
+            --surface: #111620;
+            --surface-raised: #181e2c;
+            --border: #252d3f;
+            --border-strong: #354058;
+            --text: #e6e9f0;
+            --text-muted: #8b94a8;
+            --accent: #e8c547;
+            --accent-dim: rgb(232 197 71 / 0.12);
+            --up: #5ee88a;
+            --down: #f07070;
+            --left: #6eb8ff;
+            --right: #f0a85c;
+            --ok: #4ade80;
+            --ok-bg: rgb(74 222 128 / 0.12);
+            --fail: #f87171;
+            --fail-bg: rgb(248 113 113 / 0.12);
+            --cardinal-glow: #5ec8e8;
+            --intercard-glow: #e86eb0;
+            --radius: 10px;
+            --radius-lg: 14px;
+            --shadow: 0 8px 32px rgb(0 0 0 / 0.45);
+            --font: system-ui, 'Segoe UI', sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgb(232 197 71 / 0.06), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgb(110 184 255 / 0.04), transparent);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px 32px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .shell {
+            position: relative;
+            width: min(520px, 100%);
+            max-width: 520px;
+        }
+
+        .app {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .subtitle a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .subtitle a:hover {
+            color: var(--text);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-value.accent {
+            color: var(--accent);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toolbar-group.secondary {
+            flex: 0 1 auto;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: var(--radius);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s, filter 0.15s;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .btn-ghost {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface-raised);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            padding: 9px 16px;
+            background: linear-gradient(180deg, #3d6b4a 0%, #2d5238 100%);
+            border: 1px solid rgb(74 222 128 / 0.25);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .steps {
+            display: flex;
+            gap: 4px;
+            padding: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 8px 4px;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .step.active {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        .step.done {
+            color: var(--text);
+            opacity: 0.65;
+        }
+
+        .hud-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .hud-pair {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .hud-pair strong {
+            color: var(--accent);
+            font-size: 0.95rem;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .hud {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .debuff {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--surface-raised);
+            border: 2px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.35);
+        }
+
+        .debuff .order-tag {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--bg);
+            background: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .debuff .sym {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .debuff.up {
+            border-color: rgb(94 232 138 / 0.5);
+        }
+
+        .debuff.up .sym {
+            color: var(--up);
+        }
+
+        .debuff.down {
+            border-color: rgb(240 112 112 / 0.5);
+        }
+
+        .debuff.down .sym {
+            color: var(--down);
+        }
+
+        .debuff.left {
+            border-color: rgb(110 184 255 / 0.5);
+        }
+
+        .debuff.left .sym {
+            color: var(--left);
+        }
+
+        .debuff.right {
+            border-color: rgb(240 168 92 / 0.5);
+        }
+
+        .debuff.right .sym {
+            color: var(--right);
+        }
+
+        .hint-wrap {
+            min-height: 2.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .hint {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .hint strong {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .field-wrap {
+            width: 100%;
+            aspect-ratio: 1;
+            position: relative;
+            container-type: size;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .box-ring {
+            position: absolute;
+            inset: 10px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 4px;
+            z-index: 1;
+        }
+
+        .box-outline {
+            position: absolute;
+            inset: 0;
+            border: 2px solid rgb(148 170 200 / 0.22);
+            border-radius: 12px;
+            box-shadow:
+                inset 0 0 0 1px rgb(255 255 255 / 0.04),
+                inset 0 0 48px rgb(0 0 0 / 0.35);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #box-TL4 { grid-column: 1; grid-row: 1 / span 2; }
+        #box-N   { grid-column: 2 / span 2; grid-row: 1; }
+        #box-TR1 { grid-column: 4 / span 2; grid-row: 1; }
+        #box-E   { grid-column: 5; grid-row: 2 / span 2; }
+        #box-BR2 { grid-column: 5; grid-row: 4 / span 2; }
+        #box-S   { grid-column: 3 / span 2; grid-row: 5; }
+        #box-BL3 { grid-column: 1 / span 2; grid-row: 5; }
+        #box-W   { grid-column: 1; grid-row: 3 / span 2; }
+
+        .arena-circle-container {
+            grid-column: 2 / span 3;
+            grid-row: 2 / span 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .arena-circle {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, #1c2436 0%, #0d1018 70%);
+            border: 2px solid var(--border-strong);
+            pointer-events: none;
+            box-shadow: inset 0 0 24px rgb(0 0 0 / 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+
+        .arena-circle::after {
+            content: '';
+            position: absolute;
+            inset: 20%;
+            border-radius: 50%;
+            border: 1px solid rgb(110 184 255 / 0.12);
+            pointer-events: none;
+        }
+
+        .arena-center-text {
+            position: relative;
+            z-index: 2;
+            font-size: clamp(0.48rem, 4.5cqi, 0.62rem);
+            font-weight: 600;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.3;
+            pointer-events: none;
+            max-width: 92%;
+        }
+
+        .boss {
+            display: none;
+        }
+
+        .strat-box {
+            position: relative;
+            display: grid;
+            gap: 4px;
+            z-index: 3;
+            padding: 5px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: opacity 0.25s ease, filter 0.25s ease, box-shadow 0.2s;
+            width: 100%;
+            height: 100%;
+        }
+
+        .strat-box.horizontal {
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: 1fr;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .strat-box.vertical {
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(2, 1fr);
+            align-items: center;
+            justify-items: center;
+        }
+
+        .strat-box.cardinal {
+            border-color: rgb(94 200 232 / 0.55);
+            box-shadow: 0 0 14px rgb(94 200 232 / 0.35);
+        }
+
+        .strat-box.intercard {
+            border-color: rgb(232 110 176 / 0.55);
+            box-shadow: 0 0 14px rgb(232 110 176 / 0.35);
+        }
+
+        .box-badge {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.55rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            padding: 2px 7px;
+            border-radius: 5px;
+            line-height: 1.2;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .strat-box.cardinal .box-badge {
+            color: #0a1a22;
+            background: var(--cardinal-glow);
+        }
+
+        .strat-box.intercard .box-badge {
+            color: #1a0a14;
+            background: var(--intercard-glow);
+        }
+
+        .box-pick {
+            position: absolute;
+            inset: -5px;
+            z-index: 5;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+        }
+
+        .box-pick:hover {
+            border-color: rgb(232 197 71 / 0.5);
+            background: var(--accent-dim);
+            box-shadow: 0 0 0 1px rgb(232 197 71 / 0.2);
+        }
+
+        .box-pick:focus-visible {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .strat-box.dimmed {
+            opacity: 0.28;
+            pointer-events: none;
+            filter: grayscale(0.4);
+        }
+
+        .strat-box.pickable {
+            opacity: 1;
+        }
+
+        .strat-box.slots-active {
+            opacity: 1;
+        }
+
+        .strat-box.slots-active .box-pick {
+            display: none;
+        }
+
+        .arrow-btn {
+            position: relative;
+            width: clamp(24px, 11cqi, 34px);
+            height: clamp(24px, 11cqi, 34px);
+            flex-shrink: 0;
+            border: 2px solid rgb(255 255 255 / 0.12);
+            background: radial-gradient(circle at 38% 32%, #4a5670, #232a3c 72%);
+            box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s;
+        }
+
+        .arrow-btn.shape-sq {
+            border-radius: 6px;
+        }
+
+        .arrow-btn.shape-ci {
+            border-radius: 50%;
+        }
+
+        .arrow-btn:hover:not(:disabled) {
+            transform: scale(1.07);
+            border-color: rgb(255 255 255 / 0.28);
+            box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+        }
+
+        .arrow-btn:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .arrow-btn .glyph {
+            font-size: clamp(12px, 3.2vw, 16px);
+            font-weight: 700;
+            color: var(--text);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .strat-box.reveal-glyphs .arrow-btn .glyph {
+            visibility: visible;
+        }
+
+        .strat-box.slots-active .arrow-btn {
+            pointer-events: auto;
+        }
+
+        .strat-box:not(.slots-active) .arrow-btn {
+            pointer-events: none;
+        }
+
+        .arrow-btn.solution-1,
+        .arrow-btn.solution-2 {
+            opacity: 1 !important;
+            z-index: 7;
+            border-color: var(--ok);
+            box-shadow: 0 0 0 3px var(--ok), 0 0 20px rgb(74 222 128 / 0.45);
+        }
+
+        .arrow-btn.solution-1::after,
+        .arrow-btn.solution-2::after {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--ok);
+            color: #0a2810;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            content: attr(data-step);
+            box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+        }
+
+        .result {
+            position: absolute;
+            left: calc(100% + 20px);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 268px;
+            max-height: min(85vh, 100%);
+            overflow-y: auto;
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            font-size: 0.875rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .result.show {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            animation: slide-in 0.25s ease;
+        }
+
+        @keyframes slide-in {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .result {
+                position: fixed;
+                left: max(12px, env(safe-area-inset-left, 0px));
+                right: max(12px, env(safe-area-inset-right, 0px));
+                top: auto;
+                bottom: max(12px, env(safe-area-inset-bottom, 0px));
+                width: auto;
+                max-height: min(48vh, 420px);
+                transform: none;
+                z-index: 50;
+            }
+
+            .result.show {
+                animation: slide-up-mobile 0.25s ease;
+            }
+
+            @keyframes slide-up-mobile {
+                from {
+                    opacity: 0;
+                    transform: translateY(12px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start;
+                justify-content: flex-start;
+                min-height: 100dvh;
+                padding:
+                    max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+            }
+
+            .shell {
+                width: 100%;
+                max-width: none;
+            }
+
+            .app {
+                gap: 12px;
+            }
+
+            h1 {
+                font-size: 1.25rem;
+            }
+
+            .stat {
+                padding: 8px 6px;
+            }
+
+            .stat-value {
+                font-size: 1rem;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .toolbar-group,
+            .toolbar-group.secondary {
+                flex: 1;
+                width: 100%;
+            }
+
+            .btn-ghost,
+            .btn-primary {
+                min-height: 44px;
+                font-size: 0.85rem;
+            }
+
+            .step {
+                font-size: 0.62rem;
+                padding: 10px 2px;
+                line-height: 1.2;
+            }
+
+            .hud-card {
+                padding: 12px;
+            }
+
+            .hud {
+                gap: 16px;
+            }
+
+            .debuff {
+                width: 58px;
+                height: 58px;
+            }
+
+            .debuff .sym {
+                font-size: 1.5rem;
+            }
+
+            .hint-wrap {
+                min-height: auto;
+                padding: 12px;
+            }
+
+            .hint {
+                font-size: 0.8rem;
+            }
+
+            .field-wrap {
+                touch-action: manipulation;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+
+            .box-ring {
+                inset: 6px;
+            }
+
+            .arrow-btn {
+                width: clamp(22px, 10cqi, 30px);
+                height: clamp(22px, 10cqi, 30px);
+            }
+
+            .box-pick {
+                inset: -6px;
+            }
+
+            .footer-hint {
+                font-size: 0.65rem;
+            }
+
+            .modal-backdrop {
+                padding: max(12px, env(safe-area-inset-top, 0px)) 12px 12px;
+            }
+
+            .modal {
+                width: 100%;
+                max-width: none;
+                padding: 18px;
+            }
+
+            .modal .btn-ghost {
+                min-height: 44px;
+            }
+        }
+
+        @media (hover: none) {
+            .arrow-btn:hover:not(:disabled) {
+                transform: none;
+                border-color: rgb(255 255 255 / 0.12);
+                box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+            }
+
+            .arrow-btn:active:not(:disabled) {
+                transform: scale(0.94);
+                border-color: rgb(255 255 255 / 0.28);
+            }
+
+            .box-pick:hover {
+                border-color: transparent;
+                background: transparent;
+                box-shadow: none;
+            }
+
+            .box-pick:active {
+                border-color: rgb(232 197 71 / 0.5);
+                background: var(--accent-dim);
+            }
+
+            .btn-ghost:hover,
+            .btn-primary:hover {
+                filter: none;
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .result .badge {
+            display: inline-block;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 8px;
+        }
+
+        .result .badge.ok {
+            background: var(--ok-bg);
+            color: var(--ok);
+        }
+
+        .result .badge.fail {
+            background: var(--fail-bg);
+            color: var(--fail);
+        }
+
+        .result #res-body {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result #res-body p {
+            padding: 8px 10px;
+            background: var(--surface-raised);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .result strong {
+            color: var(--text);
+        }
+
+        .result .btn-primary {
+            margin-top: 14px;
+            width: 100%;
+            padding: 12px;
+            font-size: 0.9rem;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgb(0 0 0 / 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            max-width: 400px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 22px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            box-shadow: var(--shadow);
+        }
+
+        .modal h2 {
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .modal p+p {
+            margin-top: 10px;
+        }
+
+        .modal ul {
+            padding-left: 1.1rem;
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .modal strong {
+            color: var(--text);
+        }
+
+        .modal .btn-ghost {
+            margin-top: 16px;
+            width: 100%;
+            padding: 12px;
+            color: var(--text);
+        }
+
+        .footer-hint {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            opacity: 0.75;
+        }
+
+        .footer-hint kbd {
+            font-size: inherit;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .hint-keys-mobile {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .hint-keys-desktop {
+                display: none;
+            }
+
+            .hint-keys-mobile {
+                display: inline;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+        <div class="app">
+            <header>
+                <h1>Tele-trouncing</h1>
+                <p class="subtitle"><a href="teletrouncing.html">← All strats</a> · Box strat</p>
+                <div class="stats" aria-label="Statistics">
+                    <div class="stat">
+                        <span class="stat-label">Score</span>
+                        <span class="stat-value" id="stat-score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Accuracy</span>
+                        <span class="stat-value accent" id="stat-acc">0%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Streak</span>
+                        <span class="stat-value" id="stat-streak">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <button type="button" class="btn-ghost" onclick="showRules()">Rules</button>
+                    <button type="button" class="btn-ghost" onclick="resetAll()">Reset</button>
+                </div>
+                <div class="toolbar-group secondary">
+                    <button type="button" class="btn-ghost" onclick="newPull()">New pull</button>
+                    <button type="button" class="btn-primary" onclick="startNewRound()">Skip</button>
+                </div>
+            </div>
+
+            <nav class="steps" aria-label="Round progress">
+                <span class="step active" id="step-1">1 · Box</span>
+                <span class="step" id="step-2">2 · First</span>
+                <span class="step" id="step-3">3 · Second</span>
+            </nav>
+
+            <section class="hud-card" aria-label="Your debuffs">
+                <p class="hud-pair">Your pair · <strong id="your-pair">?</strong></p>
+                <div class="hud">
+                    <div class="debuff" id="deb-0">
+                        <span class="order-tag">First</span>
+                        <span class="sym" id="sym-0">?</span>
+                    </div>
+                    <div class="debuff" id="deb-1">
+                        <span class="order-tag">Second</span>
+                        <span class="sym" id="sym-1">?</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="hint-wrap">
+                <p class="hint" id="hint"></p>
+            </div>
+
+            <div class="field-wrap" id="field">
+                <div class="box-ring">
+                    <div class="box-outline" aria-hidden="true"></div>
+                    <div class="strat-box intercard vertical" id="box-TL4" data-box="TL4"></div>
+                    <div class="strat-box cardinal horizontal" id="box-N" data-box="N"></div>
+                    <div class="strat-box intercard horizontal" id="box-TR1" data-box="TR1"></div>
+                    <div class="strat-box cardinal vertical" id="box-E" data-box="E"></div>
+                    <div class="strat-box intercard vertical" id="box-BR2" data-box="BR2"></div>
+                    <div class="strat-box cardinal horizontal" id="box-S" data-box="S"></div>
+                    <div class="strat-box intercard horizontal" id="box-BL3" data-box="BL3"></div>
+                    <div class="strat-box cardinal vertical" id="box-W" data-box="W"></div>
+                    <div class="arena-circle-container">
+                        <div class="arena-circle">
+                            <p class="arena-center-text">Everyone orients clockwise</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="footer-hint"><kbd>?</kbd> rules · <span class="hint-keys-desktop"><kbd>Space</kbd> next when
+                    done</span><span class="hint-keys-mobile">tap Next when done</span></p>
+        </div>
+
+        <aside class="result" id="result" role="status" aria-live="polite">
+            <div class="result-header">
+                <span class="badge" id="res-badge">CORRECT</span>
+            </div>
+            <div id="res-body"></div>
+            <button type="button" class="btn-primary" onclick="startNewRound()">Next round</button>
+        </aside>
+    </div>
+
+    <div class="modal-backdrop" id="modal" onclick="if (event.target===this) hideRules()">
+        <div class="modal" onclick="event.stopPropagation()" role="dialog" aria-labelledby="modal-title">
+            <h2 id="modal-title">Box strat</h2>
+            <p>8 players get two arrow debuffs. Four have matching pairs (↑↑ ↓↓ ←← →→) and go to
+                <strong>cardinal</strong> boxes A–D. Four have mixed arrows and go to <strong>intercard</strong> boxes
+                1–4. Everyone orients clockwise around the arena.</p>
+            <p><strong>Step 1:</strong> Click the correct box. <strong>Steps 2–3:</strong> Click the two arrow tiles in
+                that box (square vs circle borders; arrows hidden until the solution).</p>
+            <ul>
+                <li>↑↑ → <strong>D</strong> (W) · ↓↓ → <strong>B</strong> (E) · ←← → <strong>C</strong> (S) · →→ →
+                    <strong>A</strong> (N)</li>
+                <li>Mixed: pick the intercard <strong>1–4</strong> whose two tiles show your debuff arrows (e.g. ← ↑ →
+                    box <strong>3</strong> BL).</li>
+                <li>Drop <strong>first</strong> debuff tile, then <strong>second</strong>.</li>
+            </ul>
+            <button type="button" class="btn-ghost" onclick="hideRules()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const SYM = { up: '↑', down: '↓', left: '←', right: '→' };
+        const BOXES = ['N', 'TR1', 'E', 'BR2', 'S', 'BL3', 'W', 'TL4'];
+        const CARDINAL_BOXES = ['N', 'E', 'S', 'W'];
+        const INTERCARD_BOXES = ['TR1', 'BR2', 'BL3', 'TL4'];
+        const BOX_MARKER = { N: 'A', TR1: '1', E: 'B', BR2: '2', S: 'C', BL3: '3', W: 'D', TL4: '4' };
+        const BOX_POS_LABEL = {
+            N: 'N', TR1: 'TR', E: 'E', BR2: 'BR', S: 'S', BL3: 'BL', W: 'W', TL4: 'TL'
+        };
+
+        const DOUBLES = [
+            { id: 'uu', arrows: ['up', 'up'], dir: 'W', any: true },
+            { id: 'dd', arrows: ['down', 'down'], dir: 'E', any: true },
+            { id: 'll', arrows: ['left', 'left'], dir: 'S', any: true },
+            { id: 'rr', arrows: ['right', 'right'], dir: 'N', any: true }
+        ];
+        const MIXED = [
+            { id: 'lu', arrows: ['left', 'up'], any: false },
+            { id: 'ul', arrows: ['up', 'left'], any: false },
+            { id: 'dl', arrows: ['down', 'left'], any: false },
+            { id: 'ld', arrows: ['left', 'down'], any: false },
+            { id: 'rd', arrows: ['right', 'down'], any: false },
+            { id: 'dr', arrows: ['down', 'right'], any: false },
+            { id: 'ru', arrows: ['right', 'up'], any: false },
+            { id: 'ur', arrows: ['up', 'right'], any: false }
+        ];
+
+        const BOX_LAYOUT = {
+            N: { 0: { dir: 'right', shape: 'sq' }, 1: { dir: 'right', shape: 'ci' } },
+            TR1: { 0: { dir: 'right', shape: 'sq' }, 1: { dir: 'down', shape: 'ci' } },
+            E: { 0: { dir: 'down', shape: 'sq' }, 1: { dir: 'down', shape: 'ci' } },
+            BR2: { 0: { dir: 'down', shape: 'sq' }, 1: { dir: 'left', shape: 'ci' } },
+            S: { 0: { dir: 'left', shape: 'ci' }, 1: { dir: 'left', shape: 'sq' } },
+            BL3: { 0: { dir: 'up', shape: 'ci' }, 1: { dir: 'left', shape: 'sq' } },
+            W: { 0: { dir: 'up', shape: 'ci' }, 1: { dir: 'up', shape: 'sq' } },
+            TL4: { 0: { dir: 'right', shape: 'ci' }, 1: { dir: 'up', shape: 'sq' } }
+        };
+
+        let score = 0, total = 0, streak = 0, maxStreak = 0;
+        let pull = [], yourIdx = 0, combo = null;
+        let deb0, deb1;
+        let hudFirstOnLeft = true;
+        let phase = 'box', answered = false, pickedFirst = null, pickedBox = null;
+        let firstSlotIds = [], secondSlotIds = [];
+        let solutionFirstId = null, solutionSecondId = null;
+        let targetBox = null, activeBox = null;
+        let slotState = {};
+        let arrowEls = {};
+
+        function boxCallout(box) {
+            return `<strong>${BOX_MARKER[box]}</strong> (${BOX_POS_LABEL[box]})`;
+        }
+
+        function comboLabel(c) {
+            return c.arrows.map(a => SYM[a]).join(' ');
+        }
+
+        function comboFromDef(d) {
+            const c = { id: d.id, arrows: [...d.arrows], any: d.any, label: comboLabel(d) };
+            c.dir = d.dir || findTargetBox(c);
+            return c;
+        }
+
+        function boxHasBothArrows(box, arrows) {
+            const dirs = [BOX_LAYOUT[box][0].dir, BOX_LAYOUT[box][1].dir];
+            return dirs.includes(arrows[0]) && dirs.includes(arrows[1]);
+        }
+
+        function findTargetBox(combo) {
+            if (combo.any) return combo.dir;
+            const matches = INTERCARD_BOXES.filter(b => boxHasBothArrows(b, combo.arrows));
+            return matches[0];
+        }
+
+        function pickSecond(anchor) {
+            const o = { up: ['left', 'right'], down: ['left', 'right'], left: ['up', 'down'], right: ['up', 'down'] };
+            const s = o[anchor][Math.floor(Math.random() * 2)];
+            return Math.random() < 0.5 ? [anchor, s] : [s, anchor];
+        }
+
+        function genPull() {
+            const a = DOUBLES.map(d => comboFromDef(d));
+            ['up', 'down', 'left', 'right'].forEach(anchor => {
+                const order = pickSecond(anchor);
+                const def = MIXED.find(m => m.arrows[0] === order[0] && m.arrows[1] === order[1]);
+                a.push(comboFromDef(def));
+            });
+            return a.sort(() => Math.random() - 0.5);
+        }
+
+        function slotId(box, idx) {
+            return `${box}-${idx}`;
+        }
+
+        function buildSlots() {
+            slotState = {};
+            BOXES.forEach(box => {
+                [0, 1].forEach(idx => {
+                    const id = slotId(box, idx);
+                    const layout = BOX_LAYOUT[box][idx];
+                    slotState[id] = {
+                        id,
+                        box,
+                        idx,
+                        dir: layout.dir,
+                        shape: layout.shape
+                    };
+                });
+            });
+        }
+
+        function slotsWithDir(box, dir) {
+            return [0, 1]
+                .filter(idx => BOX_LAYOUT[box][idx].dir === dir)
+                .map(idx => slotId(box, idx));
+        }
+
+        function resolveClicks(box) {
+            const firstDir = combo.arrows[0];
+            const secondDir = combo.arrows[1];
+            firstSlotIds = slotsWithDir(box, firstDir);
+            secondSlotIds = slotsWithDir(box, secondDir);
+            solutionFirstId = firstSlotIds[0] || null;
+            solutionSecondId = secondSlotIds.find(id => id !== solutionFirstId)
+                || secondSlotIds[0] || null;
+        }
+
+        function updateSteps() {
+            const steps = [1, 2, 3];
+            const active = phase === 'box' ? 1 : phase === 'first' ? 2 : 3;
+            steps.forEach(n => {
+                const el = document.getElementById('step-' + n);
+                el.classList.remove('active', 'done');
+                if (n < active) el.classList.add('done');
+                else if (n === active && !answered) el.classList.add('active');
+            });
+        }
+
+        function prepareRound() {
+            targetBox = findTargetBox(combo);
+            activeBox = null;
+            resolveClicks(targetBox);
+            refreshAllGlyphs();
+            setBoxUI();
+        }
+
+        function setBoxUI() {
+            BOXES.forEach(b => {
+                const el = document.getElementById('box-' + b);
+                el.classList.remove('pickable', 'slots-active', 'dimmed', 'reveal-glyphs');
+                if (phase === 'box') {
+                    el.classList.add('pickable');
+                } else if (b === activeBox) {
+                    el.classList.add('slots-active');
+                } else {
+                    el.classList.add('dimmed');
+                }
+            });
+        }
+
+        function refreshAllGlyphs() {
+            Object.values(arrowEls).forEach(btn => {
+                const s = slotState[btn.dataset.id];
+                btn.className = `arrow-btn shape-${s.shape}`;
+                btn.querySelector('.glyph').textContent = SYM[s.dir];
+                btn.removeAttribute('data-step');
+            });
+        }
+
+        function buildArena() {
+            buildSlots();
+            BOXES.forEach(box => {
+                const el = document.getElementById('box-' + box);
+                const badge = document.createElement('span');
+                badge.className = 'box-badge';
+                badge.textContent = BOX_MARKER[box];
+                el.appendChild(badge);
+
+                const pick = document.createElement('button');
+                pick.type = 'button';
+                pick.className = 'box-pick';
+                pick.setAttribute('aria-label', `Box ${BOX_MARKER[box]} ${BOX_POS_LABEL[box]}`);
+                pick.addEventListener('click', e => {
+                    e.stopPropagation();
+                    onBoxPick(box);
+                });
+                el.appendChild(pick);
+
+                [0, 1].forEach(idx => {
+                    const id = slotId(box, idx);
+                    const layout = BOX_LAYOUT[box][idx];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `arrow-btn shape-${layout.shape}`;
+                    btn.dataset.id = id;
+                    btn.innerHTML = '<span class="glyph"></span>';
+                    btn.addEventListener('click', e => {
+                        e.stopPropagation();
+                        onSlotClick(id);
+                    });
+                    el.appendChild(btn);
+                    arrowEls[id] = btn;
+                });
+            });
+        }
+
+        function onBoxPick(box) {
+            if (answered || phase !== 'box') return;
+            pickedBox = box;
+            if (box !== targetBox) {
+                finish(false, null, 'box');
+                return;
+            }
+            activeBox = box;
+            phase = 'first';
+            setBoxUI();
+            setHint();
+        }
+
+        function explain(c) {
+            if (c.any) {
+                return `Double: drop <strong>${SYM[c.arrows[0]]}</strong> twice — first debuff tile, then second.`;
+            }
+            return `Drop <strong>${SYM[c.arrows[0]]}</strong> (first debuff), then <strong>${SYM[c.arrows[1]]}</strong> (second).`;
+        }
+
+        function setHint() {
+            const el = document.getElementById('hint');
+            if (phase === 'box') {
+                el.innerHTML = 'Pick box <strong>A</strong>–<strong>D</strong> (cardinals) or <strong>1</strong>–<strong>4</strong> (intercards)';
+            } else if (phase === 'first') {
+                el.innerHTML = `First tile · <strong>${SYM[deb0]}</strong> in box ${boxCallout(activeBox)}`;
+            } else {
+                el.innerHTML = `Second tile · <strong>${SYM[deb1]}</strong> in box ${boxCallout(activeBox)}`;
+            }
+            updateSteps();
+        }
+
+        function resetStyles() {
+            Object.values(arrowEls).forEach(b => {
+                b.disabled = false;
+                b.style.opacity = '';
+                b.classList.remove('solution-1', 'solution-2');
+                const s = slotState[b.dataset.id];
+                b.className = `arrow-btn shape-${s.shape}`;
+                b.removeAttribute('data-step');
+            });
+        }
+
+        function updateHud() {
+            document.getElementById('your-pair').textContent = combo.label;
+            const layout = hudFirstOnLeft
+                ? [{ slot: 0, order: 'First', dir: deb0 }, { slot: 1, order: 'Second', dir: deb1 }]
+                : [{ slot: 0, order: 'Second', dir: deb1 }, { slot: 1, order: 'First', dir: deb0 }];
+            layout.forEach(({ slot, order, dir }) => {
+                const el = document.getElementById('deb-' + slot);
+                el.querySelector('.order-tag').textContent = order;
+                el.className = 'debuff ' + dir;
+                document.getElementById('sym-' + slot).textContent = SYM[dir];
+            });
+        }
+
+        function showSolution(firstId, secondId) {
+            const a = arrowEls[firstId];
+            const b = arrowEls[secondId];
+            if (a) {
+                a.classList.add('solution-1');
+                a.dataset.step = '1';
+            }
+            if (b) {
+                b.classList.add('solution-2');
+                b.dataset.step = '2';
+            }
+        }
+
+        function isValidSecondSlot(id) {
+            if (!secondSlotIds.includes(id)) return false;
+            if (deb0 !== deb1) return true;
+            return id !== pickedFirst;
+        }
+
+        function onSlotClick(id) {
+            if (answered || phase === 'box' || slotState[id].box !== activeBox) return;
+
+            if (phase === 'first') {
+                if (!firstSlotIds.includes(id)) {
+                    finish(false, id, 'first');
+                    return;
+                }
+                pickedFirst = id;
+                phase = 'second';
+                setHint();
+                return;
+            }
+
+            if (!isValidSecondSlot(id)) {
+                finish(false, id, 'second');
+                return;
+            }
+            finish(true, id);
+        }
+
+        function finish(ok, clickId, fail) {
+            if (answered) return;
+            answered = true;
+            updateSteps();
+
+            total++;
+            if (ok) { score++; streak++; maxStreak = Math.max(maxStreak, streak); }
+            else streak = 0;
+
+            document.getElementById('stat-score').textContent = score;
+            document.getElementById('stat-acc').textContent = (total ? Math.round(100 * score / total) : 0) + '%';
+            document.getElementById('stat-streak').textContent = streak;
+
+            const firstId = solutionFirstId;
+            const secondId = solutionSecondId;
+
+            const boxEl = document.getElementById('box-' + targetBox);
+            boxEl?.classList.add('reveal-glyphs', 'slots-active');
+            boxEl?.classList.remove('dimmed');
+
+            Object.values(arrowEls).forEach(b => {
+                b.disabled = true;
+                if (slotState[b.dataset.id].box !== targetBox) b.style.opacity = '0.25';
+            });
+            showSolution(firstId, secondId);
+
+            const res = document.getElementById('result');
+            const badge = document.getElementById('res-badge');
+            res.classList.add('show');
+            badge.textContent = ok ? 'Correct' : (
+                fail === 'box' ? 'Wrong box' :
+                    fail === 'first' ? 'Wrong first tile' : 'Wrong second tile'
+            );
+            badge.className = 'badge ' + (ok ? 'ok' : 'fail');
+
+            const boxLine = pickedBox && pickedBox !== targetBox
+                ? `You picked box ${boxCallout(pickedBox)}; needed ${boxCallout(targetBox)}.`
+                : `Box ${boxCallout(targetBox)}.`;
+
+            const kind = CARDINAL_BOXES.includes(targetBox) ? 'Cardinal (doubles)' : 'Intercard (mixed)';
+
+            document.getElementById('res-body').innerHTML = `
+        <p>Debuffs: <strong>${combo.label}</strong> · ${kind}</p>
+        <p>${boxLine}</p>
+        <p>Tiles: <strong>1</strong> ${SYM[deb0]} (first) → <strong>2</strong> ${SYM[deb1]} (second)</p>
+        <p>${explain(combo)}</p>`;
+
+            document.getElementById('hint').innerHTML =
+                `Solution on box ${boxCallout(targetBox)} — tiles <strong>1</strong> then <strong>2</strong>.`;
+        }
+
+        function setupRound() {
+            combo = pull[yourIdx];
+            deb0 = combo.arrows[0];
+            deb1 = combo.arrows[1];
+            hudFirstOnLeft = Math.random() < 0.5;
+            phase = 'box';
+            pickedFirst = null;
+            pickedBox = null;
+            answered = false;
+
+            prepareRound();
+            updateHud();
+            setHint();
+        }
+
+        function startNewRound() {
+            document.getElementById('result').classList.remove('show');
+            resetStyles();
+            BOXES.forEach(b => {
+                const el = document.getElementById('box-' + b);
+                el.classList.remove('reveal-glyphs', 'pickable', 'slots-active', 'dimmed');
+            });
+
+            if (!pull.length) pull = genPull();
+            yourIdx = Math.floor(Math.random() * pull.length);
+            setupRound();
+        }
+
+        function newPull() {
+            pull = genPull();
+            startNewRound();
+        }
+
+        function resetAll() {
+            score = total = streak = maxStreak = 0;
+            pull = genPull();
+            document.getElementById('stat-score').textContent = '0';
+            document.getElementById('stat-acc').textContent = '0%';
+            document.getElementById('stat-streak').textContent = '0';
+            startNewRound();
+        }
+
+        function showRules() { document.getElementById('modal').classList.add('open'); }
+        function hideRules() { document.getElementById('modal').classList.remove('open'); }
+
+        function init() {
+            buildArena();
+            pull = genPull();
+            startNewRound();
+            document.addEventListener('keydown', e => {
+                if (e.key === '?') { showRules(); return; }
+                if (document.getElementById('result').classList.contains('show') &&
+                    (e.key === ' ' || e.key === 'Enter')) {
+                    e.preventDefault();
+                    startNewRound();
+                }
+            });
+        }
+        window.onload = init;
+    </script>
+</body>
+
+</html>
